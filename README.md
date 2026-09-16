@@ -1,6 +1,11 @@
+# Atividade de Programação para Internet II
+ - Professor: Jonathas Jivago
+ - Aluno: Mateus de Araujo
+ - Matricula: 2025116TADS0039
+
 # API de Lista de Tarefas (To-Do)
 
-API REST desenvolvida em Python com FastAPI para a atividade prática de Programação para Internet II.
+API REST desenvolvida em Python com FastAPI.
 
 A implementação foi organizada com base no estilo dos repositórios de referência fornecidos: rotas FastAPI separadas dos serviços HTTP, repositório em memória e schemas Pydantic. Também foram usadas práticas vistas no material de aula, como `HTTPStatus`, `Annotated`, `Query`, `response_model` e `model_dump()`.
 
