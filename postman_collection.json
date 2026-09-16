@@ -1,0 +1,23 @@
+{
+  "info": {
+    "name": "API To-Do - Atividade Prática",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000"},
+    {"key": "id", "value": "1"}
+  ],
+  "item": [
+    {"name": "Criar tarefa", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"titulo\": \"Estudar FastAPI\",\n  \"descricao\": \"Revisar criação de APIs REST\",\n  \"tags\": [\"python\", \"fastapi\", \"backend\"]\n}"}, "url": {"raw": "{{base_url}}/tarefas/", "host": ["{{base_url}}"], "path": ["tarefas", ""]}}},
+    {"name": "Listar tarefas", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/", "host": ["{{base_url}}"], "path": ["tarefas", ""]}}},
+    {"name": "Filtrar por situação", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/?concluida=false", "host": ["{{base_url}}"], "path": ["tarefas", ""], "query": [{"key": "concluida", "value": "false"}]}}},
+    {"name": "Filtrar por tag", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/?tag=python", "host": ["{{base_url}}"], "path": ["tarefas", ""], "query": [{"key": "tag", "value": "python"}]}}},
+    {"name": "Filtrar por título", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/?titulo=python", "host": ["{{base_url}}"], "path": ["tarefas", ""], "query": [{"key": "titulo", "value": "python"}]}}},
+    {"name": "Combinar filtros + ordenação", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/?concluida=false&tag=python&ordenar_por=data_criacao&ordem=desc", "host": ["{{base_url}}"], "path": ["tarefas", ""], "query": [{"key": "concluida", "value": "false"}, {"key": "tag", "value": "python"}, {"key": "ordenar_por", "value": "data_criacao"}, {"key": "ordem", "value": "desc"}]}}},
+    {"name": "Paginação", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/?pagina=1&limite=10", "host": ["{{base_url}}"], "path": ["tarefas", ""], "query": [{"key": "pagina", "value": "1"}, {"key": "limite", "value": "10"}]}}},
+    {"name": "Consulta por período", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/?data_inicio=2026-09-01&data_fim=2026-09-30", "host": ["{{base_url}}"], "path": ["tarefas", ""], "query": [{"key": "data_inicio", "value": "2026-09-01"}, {"key": "data_fim", "value": "2026-09-30"}]}}},
+    {"name": "Consultar por ID", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/{{id}}", "host": ["{{base_url}}"], "path": ["tarefas", "{{id}}"]}}},
+    {"name": "Atualizar tarefa", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"titulo\": \"Estudar FastAPI\",\n  \"descricao\": \"Estudar rotas, parâmetros e respostas\",\n  \"concluida\": true,\n  \"tags\": [\"python\", \"fastapi\"]\n}"}, "url": {"raw": "{{base_url}}/tarefas/{{id}}", "host": ["{{base_url}}"], "path": ["tarefas", "{{id}}"]}}},
+    {"name": "Excluir tarefa", "request": {"method": "DELETE", "url": {"raw": "{{base_url}}/tarefas/{{id}}", "host": ["{{base_url}}"], "path": ["tarefas", "{{id}}"]}}}
+  ]
+}
