@@ -7,6 +7,7 @@ from todo_api.exceptions import (
     CredenciaisInvalidasError,
     EmailJaCadastradoError,
     FiltroInvalidoError,
+    MuitasTentativasError,
     TarefaNaoEncontradaError,
 )
 from todo_api.routers.root import router as root_router
@@ -19,7 +20,7 @@ app = FastAPI(
         'API REST desenvolvida para a atividade prática de '
         'Programação para Internet II.'
     ),
-    version='2.1.0',
+    version='2.2.0',
 )
 
 app.include_router(root_router)
@@ -52,4 +53,13 @@ def tratar_credenciais(request: Request, erro: Exception):
         {'detail': str(erro)},
         status_code=HTTPStatus.UNAUTHORIZED,
         headers={'WWW-Authenticate': 'Bearer'},
+    )
+
+
+@app.exception_handler(MuitasTentativasError)
+def tratar_tentativas(request: Request, erro: MuitasTentativasError):
+    return JSONResponse(
+        {'detail': str(erro)},
+        status_code=HTTPStatus.TOO_MANY_REQUESTS,
+        headers={'Retry-After': str(erro.espera)},
     )
