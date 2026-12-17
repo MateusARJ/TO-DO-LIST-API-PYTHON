@@ -1,11 +1,15 @@
 [project]
 name = "todo-api"
-version = "1.1.0"
+version = "1.2.0"
 description = "API REST de lista de tarefas com FastAPI"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.115,<1.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2",
     "uvicorn[standard]>=0.30,<1.0",
 ]
 
@@ -20,10 +24,12 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
     "taskipy>=1.14.1",
+    "testcontainers>=4.15.0",
 ]
 
 [tool.ruff]
 line-length = 79
+extend-exclude = ['migrations']
 
 [tool.ruff.lint]
 preview = true

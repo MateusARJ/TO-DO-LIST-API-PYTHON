@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 
-from todo_api.repository.memory import TaskRepository, get_repository
+from todo_api.repository.tasks import TaskRepository, get_repository
 from todo_api.schemas.task import (
     TaskDB,
     TaskFilter,
@@ -18,7 +18,8 @@ from todo_api.services import tasks as service
 router = APIRouter(prefix='/tarefas', tags=['Tarefas'])
 
 Repo = Annotated[TaskRepository, Depends(get_repository)]
-TaskId = Annotated[int, Path(ge=1)]
+# Limite do INTEGER do PostgreSQL.
+TaskId = Annotated[int, Path(ge=1, le=2_147_483_647)]
 
 
 @router.get('/', response_model=TaskPage, summary='Listar tarefas')

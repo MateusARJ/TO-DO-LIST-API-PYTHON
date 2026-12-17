@@ -2,6 +2,7 @@ from datetime import date, datetime
 from typing import Annotated
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -9,9 +10,19 @@ from pydantic import (
     field_validator,
 )
 
+
+def _sem_nulo(valor: str) -> str:
+    if '\x00' in valor:
+        raise ValueError('o caractere nulo não é permitido')
+    return valor
+
+
+# O PostgreSQL recusa o caractere nulo em colunas de texto.
+Texto = Annotated[str, AfterValidator(_sem_nulo)]
 Tag = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=30),
+    AfterValidator(_sem_nulo),
 ]
 
 
@@ -20,14 +31,14 @@ class TaskSchema(BaseModel):
 
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
 
-    titulo: str = Field(
+    titulo: Texto = Field(
         min_length=1,
         max_length=120,
         title='Título',
         description='Título da tarefa.',
         examples=['Estudar FastAPI'],
     )
-    descricao: str = Field(
+    descricao: Texto = Field(
         min_length=1,
         max_length=500,
         title='Descrição',
@@ -48,8 +59,8 @@ class TaskPatch(BaseModel):
 
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
 
-    titulo: str | None = Field(None, min_length=1, max_length=120)
-    descricao: str | None = Field(None, min_length=1, max_length=500)
+    titulo: Texto | None = Field(None, min_length=1, max_length=120)
+    descricao: Texto | None = Field(None, min_length=1, max_length=500)
     concluida: bool | None = None
     tags: list[Tag] | None = Field(None, max_length=10)
 
@@ -72,8 +83,8 @@ class TaskFilter(BaseModel):
     concluida: bool | None = Field(
         None, description='Filtra pela situação da tarefa.'
     )
-    tag: str | None = Field(None, description='Filtra pela tag informada.')
-    titulo: str | None = Field(
+    tag: Texto | None = Field(None, description='Filtra pela tag informada.')
+    titulo: Texto | None = Field(
         None, description='Procura o texto dentro do título.'
     )
     ordenar_por: str | None = Field(
@@ -81,7 +92,9 @@ class TaskFilter(BaseModel):
         description='Aceita: id, titulo, data_criacao ou data_atualizacao.',
     )
     ordem: str = Field('asc', description='Pode ser asc ou desc.')
-    pagina: int = Field(1, ge=1, description='Número da página.')
+    pagina: int = Field(
+        1, ge=1, le=1_000_000_000, description='Número da página.'
+    )
     limite: int = Field(10, ge=1, le=100, description='Tarefas por página.')
     data_inicio: date | None = Field(None, description='Formato YYYY-MM-DD.')
     data_fim: date | None = Field(None, description='Formato YYYY-MM-DD.')

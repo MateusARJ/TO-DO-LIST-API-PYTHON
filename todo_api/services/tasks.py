@@ -1,12 +1,13 @@
 """Regras de negócio das tarefas."""
 
-from datetime import date, datetime, time
+from datetime import datetime
 
 from todo_api.exceptions import (
     FiltroInvalidoError,
     TarefaNaoEncontradaError,
 )
-from todo_api.repository.memory import TaskRepository
+from todo_api.models import Tarefa
+from todo_api.repository.tasks import TaskRepository
 from todo_api.schemas.task import (
     TaskDB,
     TaskFilter,
@@ -16,10 +17,6 @@ from todo_api.schemas.task import (
 )
 
 CAMPOS_ORDENACAO = {'id', 'titulo', 'data_criacao', 'data_atualizacao'}
-
-
-def _normalizar_texto(valor: str) -> str:
-    return valor.strip().lower()
 
 
 def _validar_filtro(filtro: TaskFilter) -> None:
@@ -47,81 +44,36 @@ def _validar_filtro(filtro: TaskFilter) -> None:
         )
 
 
-def _no_periodo(tarefa: TaskDB, inicio: date | None, fim: date | None) -> bool:
-    if inicio and tarefa.data_criacao < datetime.combine(inicio, time.min):
-        return False
-    return not fim or tarefa.data_criacao <= datetime.combine(fim, time.max)
-
-
-def _atende(tarefa: TaskDB, filtro: TaskFilter) -> bool:
-    if (
-        filtro.concluida is not None
-        and tarefa.concluida is not filtro.concluida
-    ):
-        return False
-
-    if filtro.tag is not None:
-        tag = _normalizar_texto(filtro.tag)
-        if all(_normalizar_texto(t) != tag for t in tarefa.tags):
-            return False
-
-    if filtro.titulo is not None and _normalizar_texto(
-        filtro.titulo
-    ) not in _normalizar_texto(tarefa.titulo):
-        return False
-
-    return _no_periodo(tarefa, filtro.data_inicio, filtro.data_fim)
-
-
 def listar(repo: TaskRepository, filtro: TaskFilter) -> TaskPage:
     """Lista tarefas aplicando filtros, ordenação e paginação."""
     _validar_filtro(filtro)
-    tarefas = [t for t in repo.listar() if _atende(t, filtro)]
-
-    if filtro.ordenar_por is not None:
-        tarefas.sort(
-            key=lambda t: getattr(t, filtro.ordenar_por),
-            reverse=filtro.ordem.lower() == 'desc',
-        )
-
-    inicio = (filtro.pagina - 1) * filtro.limite
+    total, tarefas = repo.listar(filtro)
     return TaskPage(
         pagina=filtro.pagina,
         limite=filtro.limite,
-        total=len(tarefas),
-        tarefas=tarefas[inicio : inicio + filtro.limite],
+        total=total,
+        tarefas=tarefas,
     )
 
 
-def buscar(repo: TaskRepository, id: int) -> TaskDB:
+def _obter(repo: TaskRepository, id: int) -> Tarefa:
     tarefa = repo.buscar(id)
     if tarefa is None:
         raise TarefaNaoEncontradaError('Tarefa não encontrada')
     return tarefa
 
 
+def buscar(repo: TaskRepository, id: int) -> TaskDB:
+    return TaskDB.model_validate(_obter(repo, id))
+
+
 def criar(repo: TaskRepository, dados: TaskSchema) -> TaskDB:
-    agora = datetime.now()
-    return repo.salvar(
-        TaskDB(
-            id=repo.proximo_id(),
-            **dados.model_dump(),
-            data_criacao=agora,
-            data_atualizacao=agora,
-        )
-    )
+    return TaskDB.model_validate(repo.criar(dados, datetime.now()))
 
 
 def atualizar(repo: TaskRepository, id: int, dados: TaskSchema) -> TaskDB:
-    atual = buscar(repo, id)
-    return repo.salvar(
-        TaskDB(
-            id=atual.id,
-            **dados.model_dump(),
-            data_criacao=atual.data_criacao,
-            data_atualizacao=datetime.now(),
-        )
-    )
+    tarefa = repo.atualizar(_obter(repo, id), dados, datetime.now())
+    return TaskDB.model_validate(tarefa)
 
 
 def atualizar_parcial(
@@ -138,5 +90,4 @@ def atualizar_parcial(
 
 
 def remover(repo: TaskRepository, id: int) -> None:
-    if not repo.remover(id):
-        raise TarefaNaoEncontradaError('Tarefa não encontrada')
+    repo.remover(_obter(repo, id))
