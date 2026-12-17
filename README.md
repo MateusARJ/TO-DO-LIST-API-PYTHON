@@ -35,6 +35,8 @@ uv run python -c "import secrets; print(secrets.token_hex(32))"
 uv run task run
 ```
 
+No Windows, o psycopg assíncrono exige outro loop de eventos. O `task run` já cuida disso; chamando o uvicorn direto, acrescente `--loop asyncio:SelectorEventLoop`.
+
 Depois acesse:
 
 - API: http://127.0.0.1:8000/
