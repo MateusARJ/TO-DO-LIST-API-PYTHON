@@ -4,13 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from todo_api.repository.memory import repository
 
 client = TestClient(app)
-
-
-def setup_function():
-    repository.limpar()
 
 
 def criar(titulo: str, descricao: str, concluida: bool = False, tags=None):
@@ -191,3 +186,37 @@ def test_patch_altera_so_o_que_foi_enviado():
 def test_patch_de_tarefa_inexistente_retorna_404():
     response = client.patch('/tarefas/99', json={'concluida': True})
     assert response.status_code == HTTPStatus.NOT_FOUND
+
+
+def test_tags_mantem_a_ordem_apos_atualizar():
+    primeira = criar('A', 'x', tags=['b', 'a']).json()
+    criar('B', 'x', tags=['a'])
+
+    response = client.patch(
+        f'/tarefas/{primeira["id"]}', json={'tags': ['c', 'a', 'b']}
+    )
+
+    assert response.json()['tags'] == ['c', 'a', 'b']
+    assert client.get('/tarefas/?tag=A').json()['total'] == 2
+
+
+def test_busca_por_titulo_ignora_caixa_e_nao_usa_curinga():
+    criar('Revisar ÁLGEBRA 100%', 'x')
+    criar('Outra', 'x')
+
+    assert client.get('/tarefas/?titulo=álgebra').json()['total'] == 1
+    assert client.get('/tarefas/', params={'titulo': '%'}).json()['total'] == 1
+
+
+@pytest.mark.parametrize(
+    'url',
+    [
+        '/tarefas/2147483648',
+        '/tarefas/?pagina=99999999999999999999',
+        '/tarefas/?titulo=%00',
+        '/tarefas/?tag=%00',
+    ],
+)
+def test_valores_que_o_banco_recusaria_retornam_422(url):
+    response = client.get(url)
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
