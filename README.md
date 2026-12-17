@@ -64,6 +64,16 @@ TO-DO-LIST-API-PYTHON/
     └── repository/     # consultas ao banco
 ```
 
+## Tudo com Docker
+
+Com o `SECRET_KEY` preenchido no `.env`, este comando sobe o banco e a API, já aplicando as migrações:
+
+```powershell
+docker compose up -d --build --wait
+```
+
+A API fica em http://127.0.0.1:8000/docs. Para parar: `docker compose down` (os dados continuam no volume).
+
 ## Contas e autenticação
 
 Todas as rotas de `/tarefas` exigem login, e cada pessoa só vê as próprias tarefas.
