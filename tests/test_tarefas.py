@@ -4,8 +4,16 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
+from tests.auxiliares import entrar
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def usuario_logado(banco):
+    client.headers.update(entrar('ana@escola.br'))
+    yield
+    client.headers.pop('Authorization', None)
 
 
 def criar(titulo: str, descricao: str, concluida: bool = False, tags=None):

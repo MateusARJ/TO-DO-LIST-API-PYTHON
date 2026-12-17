@@ -23,6 +23,12 @@ docker compose up -d --wait
 uv run alembic upgrade head
 ```
 
+Antes de subir a API, preencha `SECRET_KEY` no `.env` com uma chave gerada por:
+
+```powershell
+uv run python -c "import secrets; print(secrets.token_hex(32))"
+```
+
 ## Execução
 
 ```powershell
@@ -55,6 +61,16 @@ TO-DO-LIST-API-PYTHON/
     ├── services/       # regras de negócio
     └── repository/     # consultas ao banco
 ```
+
+## Contas e autenticação
+
+Todas as rotas de `/tarefas` exigem login, e cada pessoa só vê as próprias tarefas.
+
+- `POST /usuarios/`: cria a conta com `nome`, `email` e `senha` (mínimo de 8 caracteres).
+- `POST /auth/token`: formulário com `username` (o e-mail) e `password`; devolve o token.
+- `GET`, `PUT` e `DELETE /usuarios/me`: vê, altera ou exclui a própria conta.
+
+Envie o token no cabeçalho `Authorization: Bearer <token>` (no Swagger, botão **Authorize**). Ele vale por 30 minutos.
 
 ## Endpoints obrigatórios
 

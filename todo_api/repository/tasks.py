@@ -1,14 +1,11 @@
 """Acesso às tarefas no banco."""
 
 from datetime import datetime, time
-from typing import Annotated
 
-from fastapi import Depends
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from todo_api.database import get_session
 from todo_api.models import Tag, Tarefa, TarefaTag
 from todo_api.schemas.task import TaskFilter, TaskSchema
 
@@ -42,11 +39,17 @@ def _condicoes(filtro: TaskFilter) -> list:
 
 
 class TaskRepository:
-    def __init__(self, session: Session) -> None:
+    """Só enxerga as tarefas de um usuário."""
+
+    def __init__(self, session: Session, usuario_id: int) -> None:
         self.session = session
+        self.usuario_id = usuario_id
 
     def listar(self, filtro: TaskFilter) -> tuple[int, list[Tarefa]]:
-        condicoes = _condicoes(filtro)
+        condicoes = [
+            Tarefa.usuario_id == self.usuario_id,
+            *_condicoes(filtro),
+        ]
         total = self.session.scalar(
             select(func.count()).select_from(Tarefa).where(*condicoes)
         )
@@ -68,13 +71,18 @@ class TaskRepository:
         return total, list(tarefas)
 
     def buscar(self, id: int) -> Tarefa | None:
-        return self.session.get(Tarefa, id)
+        return self.session.scalar(
+            select(Tarefa).where(
+                Tarefa.id == id, Tarefa.usuario_id == self.usuario_id
+            )
+        )
 
     def criar(self, dados: TaskSchema, agora: datetime) -> Tarefa:
         tarefa = Tarefa(
             **dados.model_dump(exclude={'tags'}),
             data_criacao=agora,
             data_atualizacao=agora,
+            usuario_id=self.usuario_id,
         )
         self._vincular(tarefa, dados.tags)
         self.session.add(tarefa)
@@ -118,9 +126,3 @@ class TaskRepository:
             TarefaTag(tag=tags[nome], posicao=posicao)
             for posicao, nome in enumerate(nomes)
         )
-
-
-def get_repository(
-    session: Annotated[Session, Depends(get_session)],
-) -> TaskRepository:
-    return TaskRepository(session)
