@@ -1,0 +1,14 @@
+# <tipo>(<escopo opcional>): <descrição em português>
+#
+# Um commit por feature ou fix. Nunca misture alterações distintas.
+# Prefixos em inglês: feat, fix, docs, style, refactor, perf, test, build, ci, chore
+# Todo o restante da mensagem em português.
+#
+# Exemplos:
+#   feat(tarefas): adiciona atualização parcial
+#   fix(tarefas): corrige filtro por período
+#
+# Detalhes (opcional): o que mudou e por quê.
+# Refs #<issue>
+#
+# Fluxo: trabalhe na development e leve para a main via pull request.
