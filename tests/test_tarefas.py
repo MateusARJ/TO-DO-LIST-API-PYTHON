@@ -104,10 +104,11 @@ def test_put_atualiza_data_de_atualizacao():
 
 
 def test_consulta_por_periodo_inclui_data_final():
-    criar("Tarefa do período", "Descrição")
+    tarefa = criar("Tarefa do período", "Descrição").json()
+    dia = tarefa["data_criacao"][:10]
     response = client.get(
         "/tarefas/",
-        params={"data_inicio": "2026-09-16", "data_fim": "2026-09-16"},
+        params={"data_inicio": dia, "data_fim": dia},
     )
     assert response.status_code == 200
     assert response.json()["total"] == 1
