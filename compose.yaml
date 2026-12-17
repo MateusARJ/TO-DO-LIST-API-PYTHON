@@ -15,5 +15,25 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://todo:todo@banco:5432/todo
+      SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY no .env}
+    ports:
+      - '127.0.0.1:8000:8000'
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as u; u.urlopen('http://127.0.0.1:8000/')
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      banco:
+        condition: service_healthy
+
 volumes:
   pgdados:
