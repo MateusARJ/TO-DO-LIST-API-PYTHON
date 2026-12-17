@@ -166,3 +166,9 @@ def test_periodo_invertido_retorna_400():
         '/tarefas/?data_inicio=2026-02-01&data_fim=2026-01-01'
     )
     assert response.status_code == HTTPStatus.BAD_REQUEST
+
+
+def test_id_excluido_nao_e_reutilizado():
+    primeiro = criar('Primeira', 'x').json()['id']
+    client.delete(f'/tarefas/{primeiro}')
+    assert criar('Segunda', 'x').json()['id'] == primeiro + 1

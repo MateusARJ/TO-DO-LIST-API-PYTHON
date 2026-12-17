@@ -1,11 +1,14 @@
 """Persistência das tarefas em memória."""
 
+from itertools import count
+
 from todo_api.schemas.task import TaskDB
 
 
 class TaskRepository:
     def __init__(self) -> None:
         self._tarefas: dict[int, TaskDB] = {}
+        self._ids = count(1)
 
     def listar(self) -> list[TaskDB]:
         return list(self._tarefas.values())
@@ -14,7 +17,7 @@ class TaskRepository:
         return self._tarefas.get(id)
 
     def proximo_id(self) -> int:
-        return max(self._tarefas, default=0) + 1
+        return next(self._ids)
 
     def salvar(self, tarefa: TaskDB) -> TaskDB:
         self._tarefas[tarefa.id] = tarefa
@@ -25,6 +28,7 @@ class TaskRepository:
 
     def limpar(self) -> None:
         self._tarefas.clear()
+        self._ids = count(1)
 
 
 repository = TaskRepository()
