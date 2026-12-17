@@ -16,7 +16,7 @@ app = FastAPI(
         'API REST desenvolvida para a atividade prática de '
         'Programação para Internet II.'
     ),
-    version='1.0.0',
+    version='1.1.0',
 )
 
 app.include_router(root_router)
