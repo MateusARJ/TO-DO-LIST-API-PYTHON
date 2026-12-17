@@ -2,6 +2,7 @@
 
 from asyncio import to_thread
 
+from todo_api import rate_limit
 from todo_api.exceptions import CredenciaisInvalidasError
 from todo_api.models import Usuario
 from todo_api.repository.users import UserRepository
@@ -31,8 +32,11 @@ async def atualizar(
 
 
 async def autenticar(repo: UserRepository, email: str, senha: str) -> str:
-    usuario = await repo.buscar_por_email(email.lower())
+    email = email.lower()
+    rate_limit.login.registrar(email)
+    usuario = await repo.buscar_por_email(email)
     senha_hash = usuario and usuario.senha_hash
     if not await to_thread(conferir_senha, senha, senha_hash):
         raise CredenciaisInvalidasError('E-mail ou senha incorretos')
+    rate_limit.login.limpar(email)
     return criar_token(usuario.id)
