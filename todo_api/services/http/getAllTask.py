@@ -6,7 +6,6 @@ from fastapi import HTTPException
 
 from todo_api.repository.InMemoryDB import db
 
-
 CAMPOS_ORDENACAO = {'id', 'titulo', 'data_criacao', 'data_atualizacao'}
 
 

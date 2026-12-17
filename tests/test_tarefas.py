@@ -4,7 +4,6 @@ from fastapi.testclient import TestClient
 from main import app
 from todo_api.repository.InMemoryDB import db
 
-
 client = TestClient(app)
 
 

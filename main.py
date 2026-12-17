@@ -6,7 +6,10 @@ from todo_api.aplication.tasksRouter import routerTask
 
 app = FastAPI(
     title='API de Lista de Tarefas',
-    description='API REST desenvolvida para a atividade prática de Programação para Internet II.',
+    description=(
+        'API REST desenvolvida para a atividade prática de '
+        'Programação para Internet II.'
+    ),
     version='1.0.0',
 )
 

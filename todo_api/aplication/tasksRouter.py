@@ -44,7 +44,9 @@ def GetAll(
         str | None,
         Query(
             title='Campo de ordenação',
-            description='Aceita: id, titulo, data_criacao ou data_atualizacao.',
+            description=(
+                'Aceita: id, titulo, data_criacao ou data_atualizacao.'
+            ),
         ),
     ] = None,
     ordem: Annotated[
