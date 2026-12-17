@@ -1,0 +1,19 @@
+button, input, select, textarea { font: inherit; color: var(--tinta); }
+button {
+  cursor: pointer; padding: 8px 14px; background: var(--cal);
+  border: 2px solid var(--tinta); border-radius: 4px; box-shadow: 3px 3px 0 var(--tinta);
+}
+button:active:not(:disabled) { translate: 3px 3px; box-shadow: none; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.principal { background: var(--amarelo); font-weight: 700; }
+button.perigo { background: #b3261e; color: var(--cal); }
+button.elo { background: none; border: 0; box-shadow: none; text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 3px; }
+.folheto :focus-visible, .caderneta :focus-visible, .compor :focus-visible { outline-color: var(--parede-funda); }
+label { display: grid; gap: 4px; font-size: .9rem; min-width: 0; }
+input, select, textarea {
+  width: 100%; padding: 8px 10px; background: var(--cal);
+  border: 2px solid var(--tinta); border-radius: 4px;
+}
+textarea { resize: vertical; }
+

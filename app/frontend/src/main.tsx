@@ -1,0 +1,16 @@
+import '@fontsource/alfa-slab-one'
+import '@fontsource/atkinson-hyperlegible/400.css'
+import '@fontsource/atkinson-hyperlegible/700.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { App } from './App'
+import './styles/tokens-base.css'
+import './styles/forms-buttons.css'
+import './styles/varal.css'
+import './styles/responsive.css'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
