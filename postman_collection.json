@@ -18,6 +18,7 @@
     {"name": "Consulta por período", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/?data_inicio=2026-09-01&data_fim=2026-09-30", "host": ["{{base_url}}"], "path": ["tarefas", ""], "query": [{"key": "data_inicio", "value": "2026-09-01"}, {"key": "data_fim", "value": "2026-09-30"}]}}},
     {"name": "Consultar por ID", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/{{id}}", "host": ["{{base_url}}"], "path": ["tarefas", "{{id}}"]}}},
     {"name": "Atualizar tarefa", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"titulo\": \"Estudar FastAPI\",\n  \"descricao\": \"Estudar rotas, parâmetros e respostas\",\n  \"concluida\": true,\n  \"tags\": [\"python\", \"fastapi\"]\n}"}, "url": {"raw": "{{base_url}}/tarefas/{{id}}", "host": ["{{base_url}}"], "path": ["tarefas", "{{id}}"]}}},
+    {"name": "Atualizar parte da tarefa", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"concluida\": true\n}"}, "url": {"raw": "{{base_url}}/tarefas/{{id}}", "host": ["{{base_url}}"], "path": ["tarefas", "{{id}}"]}}},
     {"name": "Excluir tarefa", "request": {"method": "DELETE", "url": {"raw": "{{base_url}}/tarefas/{{id}}", "host": ["{{base_url}}"], "path": ["tarefas", "{{id}}"]}}}
   ]
 }

@@ -34,36 +34,17 @@ Depois acesse:
 ## Estrutura
 
 ```text
-atividade_to_do_api/
+TO-DO-LIST-API-PYTHON/
 ├── main.py
 ├── pyproject.toml
 ├── uv.lock
-├── README.md
-├── .gitignore
-├── .python-version
 ├── tests/
-│   └── test_tarefas.py
 └── todo_api/
-    ├── __init__.py
-    ├── aplication/
-    │   ├── __init__.py
-    │   ├── root.py
-    │   └── tasksRouter.py
-    ├── repository/
-    │   ├── __init__.py
-    │   └── InMemoryDB.py
-    ├── services/
-    │   ├── __init__.py
-    │   └── http/
-    │       ├── __init__.py
-    │       ├── deleteTask.py
-    │       ├── getAllTask.py
-    │       ├── getTaskById.py
-    │       ├── postTask.py
-    │       └── putTask.py
-    └── squemas/
-        ├── __init__.py
-        └── taskSquema.py
+    ├── exceptions.py   # erros de domínio
+    ├── routers/        # endpoints
+    ├── schemas/        # entrada e saída (Pydantic)
+    ├── services/       # regras de negócio
+    └── repository/     # persistência em memória
 ```
 
 ## Endpoints obrigatórios
@@ -104,6 +85,25 @@ Os campos `id`, `concluida`, `data_criacao` e `data_atualizacao` são preenchido
 ```
 
 A `data_atualizacao` é renovada automaticamente.
+
+### Atualizar parte da tarefa
+
+`PATCH /tarefas/{id}`
+
+```json
+{
+  "concluida": true
+}
+```
+
+Só os campos enviados mudam; campos com `null` são ignorados.
+
+### Validações
+
+- `titulo` (1 a 120 caracteres) e `descricao` (1 a 500) têm os espaços das pontas removidos.
+- `tags`: até 10, cada uma com 1 a 30 caracteres; repetidas são removidas.
+- Campos e parâmetros desconhecidos, ou `id` menor que 1, retornam `422`.
+- `ordem`, `ordenar_por` ou período inválidos retornam `400`.
 
 ### Excluir
 
