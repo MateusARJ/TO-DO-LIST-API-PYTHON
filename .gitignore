@@ -16,3 +16,5 @@ htmlcov/
 node_modules/
 dist/
 .vercel
+.turbo/
+.mypy_cache/

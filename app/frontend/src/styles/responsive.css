@@ -1,0 +1,9 @@
+@media (max-width: 860px) {
+  .compor { grid-template-columns: 1fr; }
+  .entrada { grid-template-columns: 1fr; }
+  .entrada .caderneta { grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation-duration: .01ms !important; animation-delay: 0ms !important; transition: none !important; }
+  .aviso span { animation-duration: 3s !important; }
+}

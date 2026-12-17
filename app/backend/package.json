@@ -1,0 +1,11 @@
+{
+  "name": "@todo/backend",
+  "version": "2.4.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run task run",
+    "lint": "uv run task lint && uv run task typecheck",
+    "test": "uv run task test",
+    "build": "uv run python -m compileall -q app"
+  }
+}

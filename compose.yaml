@@ -16,7 +16,9 @@ services:
       retries: 10
 
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: app/backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://todo:todo@banco:5432/todo
       SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY no .env}
@@ -28,12 +30,22 @@ services:
         - CMD
         - python
         - -c
-        - import urllib.request as u; u.urlopen('http://127.0.0.1:8000/')
+        - import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz')
       interval: 5s
       timeout: 5s
       retries: 10
     depends_on:
       banco:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: app/frontend/Dockerfile
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      api:
         condition: service_healthy
 
 volumes:
