@@ -1,14 +1,13 @@
-# pyrefly: ignore [missing-import]
 from fastapi.testclient import TestClient
 
 from main import app
-from todo_api.repository.InMemoryDB import db
+from todo_api.repository.memory import repository
 
 client = TestClient(app)
 
 
 def setup_function():
-    db.clear()
+    repository.limpar()
 
 
 def criar(titulo: str, descricao: str, concluida: bool = False, tags=None):

@@ -1,1 +1,1 @@
-"""Serviços da aplicação."""
+"""Regras de negócio da aplicação."""

@@ -34,36 +34,17 @@ Depois acesse:
 ## Estrutura
 
 ```text
-atividade_to_do_api/
+TO-DO-LIST-API-PYTHON/
 ├── main.py
 ├── pyproject.toml
 ├── uv.lock
-├── README.md
-├── .gitignore
-├── .python-version
 ├── tests/
-│   └── test_tarefas.py
 └── todo_api/
-    ├── __init__.py
-    ├── aplication/
-    │   ├── __init__.py
-    │   ├── root.py
-    │   └── tasksRouter.py
-    ├── repository/
-    │   ├── __init__.py
-    │   └── InMemoryDB.py
-    ├── services/
-    │   ├── __init__.py
-    │   └── http/
-    │       ├── __init__.py
-    │       ├── deleteTask.py
-    │       ├── getAllTask.py
-    │       ├── getTaskById.py
-    │       ├── postTask.py
-    │       └── putTask.py
-    └── squemas/
-        ├── __init__.py
-        └── taskSquema.py
+    ├── exceptions.py   # erros de domínio
+    ├── routers/        # endpoints
+    ├── schemas/        # entrada e saída (Pydantic)
+    ├── services/       # regras de negócio
+    └── repository/     # persistência em memória
 ```
 
 ## Endpoints obrigatórios
