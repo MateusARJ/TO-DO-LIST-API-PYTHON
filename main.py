@@ -1,8 +1,10 @@
 from http import HTTPStatus
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from todo_api.config import CorsSettings
 from todo_api.exceptions import (
     CredenciaisInvalidasError,
     EmailJaCadastradoError,
@@ -20,7 +22,14 @@ app = FastAPI(
         'API REST desenvolvida para a atividade prática de '
         'Programação para Internet II.'
     ),
-    version='2.2.0',
+    version='2.3.0',
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CorsSettings().origens,
+    allow_methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allow_headers=['Authorization', 'Content-Type'],
 )
 
 app.include_router(root_router)

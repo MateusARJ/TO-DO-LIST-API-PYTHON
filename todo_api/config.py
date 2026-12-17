@@ -4,6 +4,25 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+class CorsSettings(BaseSettings):
+    """Separada para ser lida na importação sem exigir os segredos."""
+
+    model_config = SettingsConfigDict(
+        env_file='.env', env_file_encoding='utf-8', extra='ignore'
+    )
+
+    # Origens do frontend, separadas por vírgula.
+    CORS_ORIGINS: str = 'http://localhost:5173,http://127.0.0.1:5173'
+
+    @property
+    def origens(self) -> list[str]:
+        return [
+            origem.strip().rstrip('/')
+            for origem in self.CORS_ORIGINS.split(',')
+            if origem.strip()
+        ]
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file='.env', env_file_encoding='utf-8', extra='ignore'
