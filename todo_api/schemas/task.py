@@ -43,6 +43,17 @@ class TaskSchema(BaseModel):
         return list(dict.fromkeys(tags))
 
 
+class TaskPatch(BaseModel):
+    """Atualização parcial: só os campos enviados mudam."""
+
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+
+    titulo: str | None = Field(None, min_length=1, max_length=120)
+    descricao: str | None = Field(None, min_length=1, max_length=500)
+    concluida: bool | None = None
+    tags: list[Tag] | None = Field(None, max_length=10)
+
+
 class TaskDB(TaskSchema):
     """Representação completa da tarefa armazenada."""
 

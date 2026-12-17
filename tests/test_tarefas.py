@@ -172,3 +172,22 @@ def test_id_excluido_nao_e_reutilizado():
     primeiro = criar('Primeira', 'x').json()['id']
     client.delete(f'/tarefas/{primeiro}')
     assert criar('Segunda', 'x').json()['id'] == primeiro + 1
+
+
+def test_patch_altera_so_o_que_foi_enviado():
+    tarefa = criar('Estudar', 'API', tags=['python']).json()
+
+    response = client.patch(
+        f'/tarefas/{tarefa["id"]}', json={'concluida': True, 'titulo': None}
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    data = response.json()
+    assert data['concluida'] is True
+    assert data['titulo'] == 'Estudar'
+    assert data['tags'] == ['python']
+
+
+def test_patch_de_tarefa_inexistente_retorna_404():
+    response = client.patch('/tarefas/99', json={'concluida': True})
+    assert response.status_code == HTTPStatus.NOT_FOUND

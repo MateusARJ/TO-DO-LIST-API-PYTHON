@@ -6,7 +6,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query
 
 from todo_api.repository.memory import TaskRepository, get_repository
-from todo_api.schemas.task import TaskDB, TaskFilter, TaskPage, TaskSchema
+from todo_api.schemas.task import (
+    TaskDB,
+    TaskFilter,
+    TaskPage,
+    TaskPatch,
+    TaskSchema,
+)
 from todo_api.services import tasks as service
 
 router = APIRouter(prefix='/tarefas', tags=['Tarefas'])
@@ -38,6 +44,13 @@ def criar_tarefa(dados: TaskSchema, repo: Repo):
 @router.put('/{id}', response_model=TaskDB, summary='Atualizar tarefa')
 def atualizar_tarefa(id: TaskId, dados: TaskSchema, repo: Repo):
     return service.atualizar(repo, id, dados)
+
+
+@router.patch(
+    '/{id}', response_model=TaskDB, summary='Atualizar parte da tarefa'
+)
+def atualizar_parte_da_tarefa(id: TaskId, dados: TaskPatch, repo: Repo):
+    return service.atualizar_parcial(repo, id, dados)
 
 
 @router.delete(

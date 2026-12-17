@@ -7,7 +7,13 @@ from todo_api.exceptions import (
     TarefaNaoEncontradaError,
 )
 from todo_api.repository.memory import TaskRepository
-from todo_api.schemas.task import TaskDB, TaskFilter, TaskPage, TaskSchema
+from todo_api.schemas.task import (
+    TaskDB,
+    TaskFilter,
+    TaskPage,
+    TaskPatch,
+    TaskSchema,
+)
 
 CAMPOS_ORDENACAO = {'id', 'titulo', 'data_criacao', 'data_atualizacao'}
 
@@ -116,6 +122,19 @@ def atualizar(repo: TaskRepository, id: int, dados: TaskSchema) -> TaskDB:
             data_atualizacao=datetime.now(),
         )
     )
+
+
+def atualizar_parcial(
+    repo: TaskRepository, id: int, dados: TaskPatch
+) -> TaskDB:
+    """Aplica os campos enviados; `null` é ignorado."""
+    atual = buscar(repo, id)
+    campos = TaskSchema.model_fields.keys()
+    completo = TaskSchema.model_validate(
+        atual.model_dump(include=set(campos))
+        | dados.model_dump(exclude_unset=True, exclude_none=True)
+    )
+    return atualizar(repo, id, completo)
 
 
 def remover(repo: TaskRepository, id: int) -> None:
