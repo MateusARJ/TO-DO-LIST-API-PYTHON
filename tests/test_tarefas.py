@@ -1,3 +1,6 @@
+from http import HTTPStatus
+
+import pytest
 from fastapi.testclient import TestClient
 
 from main import app
@@ -129,3 +132,37 @@ def test_delete_remove_tarefa():
 
     get = client.get(f'/tarefas/{tarefa_id}')
     assert get.status_code == 404
+
+
+@pytest.mark.parametrize(
+    'corpo',
+    [
+        {'titulo': '   ', 'descricao': 'ok'},
+        {'titulo': 'ok', 'descricao': 'ok', 'tags': ['  ']},
+        {'titulo': 'ok', 'descricao': 'ok', 'tags': ['x' * 31]},
+        {'titulo': 'ok', 'descricao': 'ok', 'tags': list('abcdefghijk')},
+        {'titulo': 'ok', 'descricao': 'ok', 'id': 7},
+    ],
+)
+def test_corpo_invalido_retorna_422(corpo):
+    response = client.post('/tarefas/', json=corpo)
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+
+
+def test_texto_e_aparado_e_tags_repetidas_saem():
+    data = criar('  Estudar  ', 'API', tags=['python', ' python ']).json()
+    assert data['titulo'] == 'Estudar'
+    assert data['tags'] == ['python']
+
+
+@pytest.mark.parametrize('url', ['/tarefas/0', '/tarefas/?title=x'])
+def test_id_ou_parametro_invalido_retorna_422(url):
+    response = client.get(url)
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+
+
+def test_periodo_invertido_retorna_400():
+    response = client.get(
+        '/tarefas/?data_inicio=2026-02-01&data_fim=2026-01-01'
+    )
+    assert response.status_code == HTTPStatus.BAD_REQUEST

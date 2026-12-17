@@ -1,11 +1,24 @@
 from datetime import date, datetime
+from typing import Annotated
 
-# pyrefly: ignore [missing-import]
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+)
+
+Tag = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=30),
+]
 
 
 class TaskSchema(BaseModel):
     """Dados aceitos pelo usuário ao criar ou atualizar uma tarefa."""
+
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
 
     titulo: str = Field(
         min_length=1,
@@ -22,13 +35,18 @@ class TaskSchema(BaseModel):
         examples=['Revisar criação de APIs REST'],
     )
     concluida: bool = False
-    tags: list[str] = Field(default_factory=list)
+    tags: list[Tag] = Field(default_factory=list, max_length=10)
+
+    @field_validator('tags')
+    @classmethod
+    def remover_repetidas(cls, tags: list[str]) -> list[str]:
+        return list(dict.fromkeys(tags))
 
 
 class TaskDB(TaskSchema):
     """Representação completa da tarefa armazenada."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, extra='ignore')
 
     id: int
     data_criacao: datetime
@@ -37,6 +55,8 @@ class TaskDB(TaskSchema):
 
 class TaskFilter(BaseModel):
     """Parâmetros de consulta da listagem."""
+
+    model_config = ConfigDict(extra='forbid')
 
     concluida: bool | None = Field(
         None, description='Filtra pela situação da tarefa.'

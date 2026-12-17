@@ -3,7 +3,7 @@
 from http import HTTPStatus
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Path, Query
 
 from todo_api.repository.memory import TaskRepository, get_repository
 from todo_api.schemas.task import TaskDB, TaskFilter, TaskPage, TaskSchema
@@ -12,6 +12,7 @@ from todo_api.services import tasks as service
 router = APIRouter(prefix='/tarefas', tags=['Tarefas'])
 
 Repo = Annotated[TaskRepository, Depends(get_repository)]
+TaskId = Annotated[int, Path(ge=1)]
 
 
 @router.get('/', response_model=TaskPage, summary='Listar tarefas')
@@ -20,7 +21,7 @@ def listar_tarefas(repo: Repo, filtro: Annotated[TaskFilter, Query()]):
 
 
 @router.get('/{id}', response_model=TaskDB, summary='Consultar tarefa por ID')
-def consultar_tarefa(id: int, repo: Repo):
+def consultar_tarefa(id: TaskId, repo: Repo):
     return service.buscar(repo, id)
 
 
@@ -35,12 +36,12 @@ def criar_tarefa(dados: TaskSchema, repo: Repo):
 
 
 @router.put('/{id}', response_model=TaskDB, summary='Atualizar tarefa')
-def atualizar_tarefa(id: int, dados: TaskSchema, repo: Repo):
+def atualizar_tarefa(id: TaskId, dados: TaskSchema, repo: Repo):
     return service.atualizar(repo, id, dados)
 
 
 @router.delete(
     '/{id}', status_code=HTTPStatus.NO_CONTENT, summary='Excluir tarefa'
 )
-def excluir_tarefa(id: int, repo: Repo):
+def excluir_tarefa(id: TaskId, repo: Repo):
     service.remover(repo, id)
