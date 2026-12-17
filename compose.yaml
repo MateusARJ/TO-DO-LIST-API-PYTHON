@@ -20,6 +20,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://todo:todo@banco:5432/todo
       SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY no .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     ports:
       - '127.0.0.1:8000:8000'
     healthcheck:
