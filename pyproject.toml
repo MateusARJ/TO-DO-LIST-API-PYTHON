@@ -21,3 +21,23 @@ dev = [
     "ruff>=0.17.8",
     "taskipy>=1.14.1",
 ]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+preview = true
+select = ["I", "F", "E", "W", "PL", "PT"]
+
+[tool.ruff.format]
+preview = true
+quote-style = "single"
+
+[tool.taskipy.tasks]
+lint = "ruff check ."
+pre_format = "ruff check --fix ."
+format = "ruff format ."
+run = "uvicorn main:app --reload"
+pre_test = "task lint"
+test = "pytest --cov=todo_api --cov=main -vv"
+post_test = "coverage html"
