@@ -6,17 +6,21 @@
 
 API REST desenvolvida em Python com FastAPI.
 
-A implementação foi organizada com base no estilo dos repositórios de referência fornecidos: rotas FastAPI separadas dos serviços HTTP, repositório em memória e schemas Pydantic. Também foram usadas práticas vistas no material de aula, como `HTTPStatus`, `Annotated`, `Query`, `response_model` e `model_dump()`.
+A implementação foi organizada com base no estilo dos repositórios de referência fornecidos: rotas FastAPI separadas dos serviços HTTP, repositório de dados e schemas Pydantic. Também foram usadas práticas vistas no material de aula, como `HTTPStatus`, `Annotated`, `Query`, `response_model` e `model_dump()`.
 
 ## Requisitos
 
 - Python 3.14
 - [uv](https://docs.astral.sh/uv/)
+- Docker (para o PostgreSQL e os testes)
 
 ## Instalação
 
 ```powershell
 uv sync
+Copy-Item .env.example .env
+docker compose up -d --wait
+uv run alembic upgrade head
 ```
 
 ## Execução
@@ -36,15 +40,20 @@ Depois acesse:
 ```text
 TO-DO-LIST-API-PYTHON/
 ├── main.py
+├── compose.yaml        # PostgreSQL 18
+├── migrations/         # Alembic
 ├── pyproject.toml
 ├── uv.lock
 ├── tests/
 └── todo_api/
+    ├── config.py       # variáveis de ambiente
+    ├── database.py     # engine e sessão
+    ├── models.py       # tabelas
     ├── exceptions.py   # erros de domínio
     ├── routers/        # endpoints
     ├── schemas/        # entrada e saída (Pydantic)
     ├── services/       # regras de negócio
-    └── repository/     # persistência em memória
+    └── repository/     # consultas ao banco
 ```
 
 ## Endpoints obrigatórios
@@ -174,6 +183,15 @@ uv run task format  # corrige o que for possível e formata
 uv run task lint    # apenas verifica
 ```
 
-## Observação importante
+## Banco de dados
 
-A persistência está propositalmente em memória para acompanhar as práticas dos repositórios de referência e deixar a atividade focada em FastAPI, métodos HTTP, parâmetros, manipulação de dados e organização da aplicação. Ao reiniciar a API, os dados cadastrados são perdidos.
+As tarefas ficam no PostgreSQL; as tags, em uma tabela própria (relacionamento N:N).
+
+Depois de alterar `todo_api/models.py`, gere e aplique a migração:
+
+```powershell
+uv run alembic revision --autogenerate -m "descrição"
+uv run alembic upgrade head
+```
+
+Os testes sobem um PostgreSQL descartável com testcontainers, então o Docker precisa estar aberto.
