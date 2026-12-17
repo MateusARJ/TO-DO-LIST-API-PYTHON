@@ -3,11 +3,16 @@
     "name": "API To-Do - Atividade Prática",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
   "variable": [
+    {"key": "token", "value": ""},
     {"key": "base_url", "value": "http://127.0.0.1:8000"},
     {"key": "id", "value": "1"}
   ],
   "item": [
+    {"name": "Criar conta", "request": {"auth": {"type": "noauth"}, "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"nome\": \"Ana\",\n  \"email\": \"ana@escola.br\",\n  \"senha\": \"senha-segura\"\n}"}, "url": {"raw": "{{base_url}}/usuarios/", "host": ["{{base_url}}"], "path": ["usuarios", ""]}}},
+    {"name": "Entrar", "event": [{"listen": "test", "script": {"exec": ["pm.collectionVariables.set('token', pm.response.json().access_token);"], "type": "text/javascript"}}], "request": {"auth": {"type": "noauth"}, "method": "POST", "body": {"mode": "urlencoded", "urlencoded": [{"key": "username", "value": "ana@escola.br"}, {"key": "password", "value": "senha-segura"}]}, "url": {"raw": "{{base_url}}/auth/token", "host": ["{{base_url}}"], "path": ["auth", "token"]}}},
+    {"name": "Meu perfil", "request": {"method": "GET", "url": {"raw": "{{base_url}}/usuarios/me", "host": ["{{base_url}}"], "path": ["usuarios", "me"]}}},
     {"name": "Criar tarefa", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"titulo\": \"Estudar FastAPI\",\n  \"descricao\": \"Revisar criação de APIs REST\",\n  \"tags\": [\"python\", \"fastapi\", \"backend\"]\n}"}, "url": {"raw": "{{base_url}}/tarefas/", "host": ["{{base_url}}"], "path": ["tarefas", ""]}}},
     {"name": "Listar tarefas", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/", "host": ["{{base_url}}"], "path": ["tarefas", ""]}}},
     {"name": "Filtrar por situação", "request": {"method": "GET", "url": {"raw": "{{base_url}}/tarefas/?concluida=false", "host": ["{{base_url}}"], "path": ["tarefas", ""], "query": [{"key": "concluida", "value": "false"}]}}},
