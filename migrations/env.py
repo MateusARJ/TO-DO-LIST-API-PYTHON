@@ -14,7 +14,9 @@ config = context.config
 
 # Os testes informam a URL; fora deles, vale a do .env.
 if config.get_main_option('sqlalchemy.url').startswith('driver://'):
-    config.set_main_option('sqlalchemy.url', Settings().DATABASE_URL)
+    config.set_main_option(
+        'sqlalchemy.url', Settings().DATABASE_URL.replace('%', '%%')
+    )
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
