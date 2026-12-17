@@ -10,90 +10,65 @@ A implementação foi organizada com base no estilo dos repositórios de referê
 
 ## Requisitos
 
-- Python 3.14
-- [uv](https://docs.astral.sh/uv/)
-- Docker (para o PostgreSQL e os testes)
+- Python 3.14 e [uv](https://docs.astral.sh/uv/)
+- Node 22 ou mais novo
+- Docker
 
-## Instalação
+## Tudo com Docker
 
 ```powershell
+Copy-Item .env.example .env   # preencha SECRET_KEY
+docker compose up -d --build --wait
+```
+
+Frontend em http://127.0.0.1:8080 e API em http://127.0.0.1:8000/docs. Para parar: `docker compose down` (os dados continuam no volume).
+
+Gere a chave com:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+## Desenvolvimento
+
+Backend (o `.env` fica na raiz do repositório):
+
+```powershell
+docker compose up -d --wait banco
+cd app/backend
 uv sync
-Copy-Item .env.example .env
-docker compose up -d --wait
 uv run alembic upgrade head
-```
-
-Antes de subir a API, preencha `SECRET_KEY` no `.env` com uma chave gerada por:
-
-```powershell
-uv run python -c "import secrets; print(secrets.token_hex(32))"
-```
-
-## Execução
-
-```powershell
-uv run task run
+uv run task run      # http://127.0.0.1:8000/docs
 ```
 
 No Windows, o psycopg assíncrono exige outro loop de eventos. O `task run` já cuida disso; chamando o uvicorn direto, acrescente `--loop asyncio:SelectorEventLoop`.
 
-Depois acesse:
+Frontend, a partir da raiz:
 
-- API: http://127.0.0.1:8000/
-- Swagger: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
+```powershell
+npm install
+npm run dev --workspace @todo/frontend   # http://localhost:5173
+```
+
+`VITE_API_URL` (em `app/frontend/.env`) aponta para a API, e a API precisa listar o endereço do frontend em `CORS_ORIGINS`. Atalhos na tela: **N** para uma nova tarefa e **/** para buscar.
 
 ## Estrutura
 
+Monorepo com npm workspaces e Turborepo. As camadas estão descritas em [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```text
-TO-DO-LIST-API-PYTHON/
-├── main.py
-├── compose.yaml        # PostgreSQL 18
-├── migrations/         # Alembic
-├── pyproject.toml
-├── uv.lock
-├── tests/
-└── todo_api/
-    ├── config.py       # variáveis de ambiente
-    ├── database.py     # engine e sessão
-    ├── models.py       # tabelas
-    ├── exceptions.py   # erros de domínio
-    ├── routers/        # endpoints
-    ├── schemas/        # entrada e saída (Pydantic)
-    ├── services/       # regras de negócio
-    └── repository/     # consultas ao banco
+├── compose.yaml        # banco, API e web
+├── app/backend/        # FastAPI
+└── app/frontend/       # React (Varal de tarefas)
 ```
-
-## Tudo com Docker
-
-Com o `SECRET_KEY` preenchido no `.env`, este comando sobe o banco e a API, já aplicando as migrações:
-
-```powershell
-docker compose up -d --build --wait
-```
-
-A API fica em http://127.0.0.1:8000/docs. Para parar: `docker compose down` (os dados continuam no volume).
-
-## Frontend
-
-O "Varal de tarefas", em `frontend/`, é a interface da API (React, TypeScript e Vite). Requer Node 22 ou mais novo.
-
-```powershell
-cd frontend
-npm install
-Copy-Item .env.example .env
-npm run dev     # http://localhost:5173
-npm test
-npm run build
-```
-
-`VITE_API_URL` aponta para a API, e a API precisa listar o endereço do frontend em `CORS_ORIGINS`.
-
-Atalhos: **N** para uma nova tarefa e **/** para buscar.
 
 ## Produção
 
 A API está publicada no Guara Cloud, com deploy automático a cada merge na `main`: https://todo-api-e3c428-todo-api.guaracloud.com/docs
+
+## Saúde
+
+`GET /healthz` indica que a API está no ar; `GET /readyz`, que ela alcança o banco.
 
 ## Contas e autenticação
 
@@ -228,21 +203,20 @@ GET /tarefas/?concluida=false&tag=python&ordenar_por=data_criacao&ordem=desc&pag
 
 ## Testes e qualidade
 
+Da raiz, `npm test` roda backend e frontend. Só o backend, em `app/backend`:
+
 ```powershell
-uv run task test    # lint, testes e relatório de cobertura (htmlcov/)
+uv run task test    # lint, tipos, testes e cobertura
 uv run task format  # corrige o que for possível e formata
-uv run task lint    # apenas verifica
 ```
+
+Os testes sobem um PostgreSQL descartável com testcontainers, então o Docker precisa estar aberto.
 
 ## Banco de dados
 
-As tarefas ficam no PostgreSQL; as tags, em uma tabela própria (relacionamento N:N).
-
-Depois de alterar `todo_api/models.py`, gere e aplique a migração:
+As tarefas ficam no PostgreSQL; as tags, em uma tabela própria (relacionamento N:N). Depois de alterar os models, em `app/backend`:
 
 ```powershell
 uv run alembic revision --autogenerate -m "descrição"
 uv run alembic upgrade head
 ```
-
-Os testes sobem um PostgreSQL descartável com testcontainers, então o Docker precisa estar aberto.
