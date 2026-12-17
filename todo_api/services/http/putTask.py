@@ -22,5 +22,5 @@ def PutTask(id: int, task: TaskSchema) -> TaskDB:
 
     raise HTTPException(
         status_code=HTTPStatus.NOT_FOUND,
-        detail="Tarefa não encontrada",
+        detail='Tarefa não encontrada',
     )

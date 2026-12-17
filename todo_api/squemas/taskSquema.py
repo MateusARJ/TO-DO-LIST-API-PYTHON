@@ -10,16 +10,16 @@ class TaskSchema(BaseModel):
     titulo: str = Field(
         min_length=1,
         max_length=120,
-        title="Título",
-        description="Título da tarefa.",
-        examples=["Estudar FastAPI"],
+        title='Título',
+        description='Título da tarefa.',
+        examples=['Estudar FastAPI'],
     )
     descricao: str = Field(
         min_length=1,
         max_length=500,
-        title="Descrição",
-        description="Descrição da tarefa.",
-        examples=["Revisar criação de APIs REST"],
+        title='Descrição',
+        description='Descrição da tarefa.',
+        examples=['Revisar criação de APIs REST'],
     )
     concluida: bool = False
     tags: list[str] = Field(default_factory=list)

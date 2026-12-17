@@ -14,12 +14,12 @@ def setup_function():
 
 def criar(titulo: str, descricao: str, concluida: bool = False, tags=None):
     response = client.post(
-        "/tarefas/",
+        '/tarefas/',
         json={
-            "titulo": titulo,
-            "descricao": descricao,
-            "concluida": concluida,
-            "tags": tags or [],
+            'titulo': titulo,
+            'descricao': descricao,
+            'concluida': concluida,
+            'tags': tags or [],
         },
     )
     return response
@@ -27,107 +27,107 @@ def criar(titulo: str, descricao: str, concluida: bool = False, tags=None):
 
 def test_criar_tarefa_preenche_campos_automaticos():
     response = client.post(
-        "/tarefas/",
+        '/tarefas/',
         json={
-            "titulo": "Estudar FastAPI",
-            "descricao": "Revisar APIs REST",
-            "tags": ["python", "fastapi"],
+            'titulo': 'Estudar FastAPI',
+            'descricao': 'Revisar APIs REST',
+            'tags': ['python', 'fastapi'],
         },
     )
 
     assert response.status_code == 201
     data = response.json()
-    assert data["id"] == 1
-    assert data["concluida"] is False
-    assert data["data_criacao"]
-    assert data["data_atualizacao"]
+    assert data['id'] == 1
+    assert data['concluida'] is False
+    assert data['data_criacao']
+    assert data['data_atualizacao']
 
 
 def test_get_por_id_inexistente_retorna_404():
-    response = client.get("/tarefas/99")
+    response = client.get('/tarefas/99')
     assert response.status_code == 404
 
 
 def test_filtros_e_ordenacao():
-    criar("Aprender Python", "Curso", False, ["python"])
-    criar("Projeto FastAPI", "API", False, ["python", "fastapi"])
-    criar("Projeto concluído", "Finalizar", True, ["fastapi"])
+    criar('Aprender Python', 'Curso', False, ['python'])
+    criar('Projeto FastAPI', 'API', False, ['python', 'fastapi'])
+    criar('Projeto concluído', 'Finalizar', True, ['fastapi'])
 
     response = client.get(
-        "/tarefas/",
+        '/tarefas/',
         params={
-            "concluida": False,
-            "tag": "python",
-            "titulo": "projeto",
-            "ordenar_por": "titulo",
-            "ordem": "asc",
+            'concluida': False,
+            'tag': 'python',
+            'titulo': 'projeto',
+            'ordenar_por': 'titulo',
+            'ordem': 'asc',
         },
     )
 
     assert response.status_code == 200
     data = response.json()
-    assert data["total"] == 1
-    assert data["tarefas"][0]["titulo"] == "Projeto FastAPI"
+    assert data['total'] == 1
+    assert data['tarefas'][0]['titulo'] == 'Projeto FastAPI'
 
 
 def test_paginacao():
     for i in range(5):
-        criar(f"Tarefa {i}", "Descrição")
+        criar(f'Tarefa {i}', 'Descrição')
 
-    response = client.get("/tarefas/?pagina=2&limite=2")
+    response = client.get('/tarefas/?pagina=2&limite=2')
     assert response.status_code == 200
     data = response.json()
-    assert data["total"] == 5
-    assert len(data["tarefas"]) == 2
+    assert data['total'] == 5
+    assert len(data['tarefas']) == 2
 
 
 def test_put_atualiza_data_de_atualizacao():
-    response = criar("Antigo", "Descrição antiga")
+    response = criar('Antigo', 'Descrição antiga')
     tarefa = response.json()
 
     update = client.put(
-        f"/tarefas/{tarefa['id']}",
+        f'/tarefas/{tarefa["id"]}',
         json={
-            "titulo": "Novo",
-            "descricao": "Descrição nova",
-            "concluida": True,
-            "tags": ["atualizada"],
+            'titulo': 'Novo',
+            'descricao': 'Descrição nova',
+            'concluida': True,
+            'tags': ['atualizada'],
         },
     )
 
     assert update.status_code == 200
     data = update.json()
-    assert data["titulo"] == "Novo"
-    assert data["concluida"] is True
-    assert data["data_criacao"] == tarefa["data_criacao"]
-    assert data["data_atualizacao"] >= tarefa["data_atualizacao"]
+    assert data['titulo'] == 'Novo'
+    assert data['concluida'] is True
+    assert data['data_criacao'] == tarefa['data_criacao']
+    assert data['data_atualizacao'] >= tarefa['data_atualizacao']
 
 
 def test_consulta_por_periodo_inclui_data_final():
-    tarefa = criar("Tarefa do período", "Descrição").json()
-    dia = tarefa["data_criacao"][:10]
+    tarefa = criar('Tarefa do período', 'Descrição').json()
+    dia = tarefa['data_criacao'][:10]
     response = client.get(
-        "/tarefas/",
-        params={"data_inicio": dia, "data_fim": dia},
+        '/tarefas/',
+        params={'data_inicio': dia, 'data_fim': dia},
     )
     assert response.status_code == 200
-    assert response.json()["total"] == 1
+    assert response.json()['total'] == 1
 
 
 def test_parametros_invalidos_retorna_400():
-    response = client.get("/tarefas/?ordem=qualquer")
+    response = client.get('/tarefas/?ordem=qualquer')
     assert response.status_code == 400
 
-    response = client.get("/tarefas/?ordenar_por=qualquer")
+    response = client.get('/tarefas/?ordenar_por=qualquer')
     assert response.status_code == 400
 
 
 def test_delete_remove_tarefa():
-    response = criar("Excluir", "Depois apagar")
-    tarefa_id = response.json()["id"]
+    response = criar('Excluir', 'Depois apagar')
+    tarefa_id = response.json()['id']
 
-    delete = client.delete(f"/tarefas/{tarefa_id}")
+    delete = client.delete(f'/tarefas/{tarefa_id}')
     assert delete.status_code == 204
 
-    get = client.get(f"/tarefas/{tarefa_id}")
+    get = client.get(f'/tarefas/{tarefa_id}')
     assert get.status_code == 404
