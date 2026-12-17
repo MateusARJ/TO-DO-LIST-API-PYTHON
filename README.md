@@ -66,6 +66,8 @@ Monorepo com npm workspaces e Turborepo. As camadas estão descritas em [ARCHITE
 
 A API está publicada no Guara Cloud, com deploy automático a cada merge na `main`: https://todo-api-e3c428-todo-api.guaracloud.com/docs
 
+O frontend é publicado na Vercel a partir do `vercel.json`; o endereço da API usado no build está em `app/frontend/.env.production`.
+
 ## Saúde
 
 `GET /healthz` indica que a API está no ar; `GET /readyz`, que ela alcança o banco.
