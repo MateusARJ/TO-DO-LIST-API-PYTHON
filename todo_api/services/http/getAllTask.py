@@ -6,8 +6,7 @@ from fastapi import HTTPException
 
 from todo_api.repository.InMemoryDB import db
 
-
-CAMPOS_ORDENACAO = {"id", "titulo", "data_criacao", "data_atualizacao"}
+CAMPOS_ORDENACAO = {'id', 'titulo', 'data_criacao', 'data_atualizacao'}
 
 
 def Includes(lista: list[str], tag: str) -> bool:
@@ -31,7 +30,7 @@ def GetTask(
     data_fim: date | None,
 ):
     """Lista tarefas aplicando filtros, ordenação, período e paginação."""
-    if ordem.lower() not in {"asc", "desc"}:
+    if ordem.lower() not in {'asc', 'desc'}:
         raise HTTPException(
             status_code=HTTPStatus.BAD_REQUEST,
             detail="O parâmetro 'ordem' deve ser 'asc' ou 'desc'.",
@@ -42,14 +41,18 @@ def GetTask(
             status_code=HTTPStatus.BAD_REQUEST,
             detail=(
                 "O parâmetro 'ordenar_por' é inválido. "
-                "Use: id, titulo, data_criacao ou data_atualizacao."
+                'Use: id, titulo, data_criacao ou data_atualizacao.'
             ),
         )
 
-    if data_inicio is not None and data_fim is not None and data_inicio > data_fim:
+    if (
+        data_inicio is not None
+        and data_fim is not None
+        and data_inicio > data_fim
+    ):
         raise HTTPException(
             status_code=HTTPStatus.BAD_REQUEST,
-            detail="A data_inicio não pode ser posterior à data_fim.",
+            detail='A data_inicio não pode ser posterior à data_fim.',
         )
 
     lista_resultado = list(db)
@@ -64,7 +67,9 @@ def GetTask(
         lista_resultado = [
             task
             for task in lista_resultado
-            if any(_normalizar_texto(tg) == tag_normalizada for tg in task.tags)
+            if any(
+                _normalizar_texto(tg) == tag_normalizada for tg in task.tags
+            )
         ]
 
     if titulo is not None:
@@ -91,16 +96,16 @@ def GetTask(
         lista_resultado = sorted(
             lista_resultado,
             key=lambda task: getattr(task, ordenar_por),
-            reverse=ordem.lower() == "desc",
+            reverse=ordem.lower() == 'desc',
         )
 
     total = len(lista_resultado)
     inicio = (pagina - 1) * limite
-    pagina_resultado = lista_resultado[inicio:inicio + limite]
+    pagina_resultado = lista_resultado[inicio : inicio + limite]
 
     return {
-        "pagina": pagina,
-        "limite": limite,
-        "total": total,
-        "tarefas": pagina_resultado,
+        'pagina': pagina,
+        'limite': limite,
+        'total': total,
+        'tarefas': pagina_resultado,
     }

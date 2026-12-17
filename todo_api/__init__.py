@@ -8,11 +8,11 @@ from todo_api.services.http.putTask import PutTask
 from todo_api.squemas.taskSquema import TaskDB, TaskSchema
 
 __all__ = [
-    "DeleteTask",
-    "GetTask",
-    "GetTaskById",
-    "PostTask",
-    "PutTask",
-    "TaskDB",
-    "TaskSchema",
+    'DeleteTask',
+    'GetTask',
+    'GetTaskById',
+    'PostTask',
+    'PutTask',
+    'TaskDB',
+    'TaskSchema',
 ]

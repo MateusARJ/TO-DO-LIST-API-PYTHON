@@ -10,27 +10,19 @@ A implementação foi organizada com base no estilo dos repositórios de referê
 
 ## Requisitos
 
-- Python 3.10+
-- pip
+- Python 3.14
+- [uv](https://docs.astral.sh/uv/)
 
-## Instalação no Windows / PowerShell
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-Caso o PowerShell bloqueie a ativação do ambiente virtual, é possível executar o servidor pelo Python do ambiente virtual:
+## Instalação
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+uv sync
 ```
 
 ## Execução
 
 ```powershell
-python -m uvicorn main:app --reload
+uv run task run
 ```
 
 Depois acesse:
@@ -44,7 +36,8 @@ Depois acesse:
 ```text
 atividade_to_do_api/
 ├── main.py
-├── requirements.txt
+├── pyproject.toml
+├── uv.lock
 ├── README.md
 ├── .gitignore
 ├── .python-version
@@ -173,10 +166,12 @@ O filtro considera todo o dia inicial e todo o dia final.
 GET /tarefas/?concluida=false&tag=python&ordenar_por=data_criacao&ordem=desc&pagina=1&limite=10
 ```
 
-## Testes
+## Testes e qualidade
 
 ```powershell
-pytest -q
+uv run task test    # lint, testes e relatório de cobertura (htmlcov/)
+uv run task format  # corrige o que for possível e formata
+uv run task lint    # apenas verifica
 ```
 
 ## Observação importante

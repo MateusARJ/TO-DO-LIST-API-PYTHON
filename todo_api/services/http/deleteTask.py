@@ -14,5 +14,5 @@ def DeleteTask(id: int) -> None:
 
     raise HTTPException(
         status_code=HTTPStatus.NOT_FOUND,
-        detail="Tarefa não encontrada",
+        detail='Tarefa não encontrada',
     )

@@ -2,5 +2,4 @@
 
 from todo_api.squemas.taskSquema import TaskDB
 
-
 db: list[TaskDB] = []
