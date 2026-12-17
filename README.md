@@ -84,6 +84,8 @@ Todas as rotas de `/tarefas` exigem login, e cada pessoa só vê as próprias ta
 
 Envie o token no cabeçalho `Authorization: Bearer <token>` (no Swagger, botão **Authorize**). Ele vale por 30 minutos.
 
+Depois de 5 senhas erradas em 5 minutos, o login daquele e-mail responde `429` por um tempo.
+
 ## Endpoints obrigatórios
 
 ### Criar

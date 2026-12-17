@@ -9,6 +9,7 @@ from sqlalchemy.pool import NullPool
 from testcontainers.community.postgres import PostgresContainer
 
 from main import app
+from todo_api import rate_limit
 from todo_api.database import get_session
 from todo_api.models import Base
 
@@ -39,6 +40,7 @@ def banco(engine):
         ) as session:
             yield session
 
+    rate_limit.login.limpar()
     Base.metadata.create_all(engine)
     app.dependency_overrides[get_session] = get_session_de_teste
     yield
