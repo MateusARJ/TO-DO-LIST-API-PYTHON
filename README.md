@@ -86,6 +86,25 @@ Os campos `id`, `concluida`, `data_criacao` e `data_atualizacao` são preenchido
 
 A `data_atualizacao` é renovada automaticamente.
 
+### Atualizar parte da tarefa
+
+`PATCH /tarefas/{id}`
+
+```json
+{
+  "concluida": true
+}
+```
+
+Só os campos enviados mudam; campos com `null` são ignorados.
+
+### Validações
+
+- `titulo` (1 a 120 caracteres) e `descricao` (1 a 500) têm os espaços das pontas removidos.
+- `tags`: até 10, cada uma com 1 a 30 caracteres; repetidas são removidas.
+- Campos e parâmetros desconhecidos, ou `id` menor que 1, retornam `422`.
+- `ordem`, `ordenar_por` ou período inválidos retornam `400`.
+
 ### Excluir
 
 `DELETE /tarefas/{id}`
