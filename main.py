@@ -4,11 +4,14 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from todo_api.exceptions import (
+    CredenciaisInvalidasError,
+    EmailJaCadastradoError,
     FiltroInvalidoError,
     TarefaNaoEncontradaError,
 )
 from todo_api.routers.root import router as root_router
 from todo_api.routers.tasks import router as tasks_router
+from todo_api.routers.users import router as users_router
 
 app = FastAPI(
     title='API de Lista de Tarefas',
@@ -16,11 +19,12 @@ app = FastAPI(
         'API REST desenvolvida para a atividade prática de '
         'Programação para Internet II.'
     ),
-    version='1.2.0',
+    version='2.0.0',
 )
 
 app.include_router(root_router)
 app.include_router(tasks_router)
+app.include_router(users_router)
 
 
 @app.exception_handler(TarefaNaoEncontradaError)
@@ -34,4 +38,18 @@ def tratar_nao_encontrada(request: Request, erro: Exception):
 def tratar_filtro_invalido(request: Request, erro: Exception):
     return JSONResponse(
         {'detail': str(erro)}, status_code=HTTPStatus.BAD_REQUEST
+    )
+
+
+@app.exception_handler(EmailJaCadastradoError)
+def tratar_email_repetido(request: Request, erro: Exception):
+    return JSONResponse({'detail': str(erro)}, status_code=HTTPStatus.CONFLICT)
+
+
+@app.exception_handler(CredenciaisInvalidasError)
+def tratar_credenciais(request: Request, erro: Exception):
+    return JSONResponse(
+        {'detail': str(erro)},
+        status_code=HTTPStatus.UNAUTHORIZED,
+        headers={'WWW-Authenticate': 'Bearer'},
     )

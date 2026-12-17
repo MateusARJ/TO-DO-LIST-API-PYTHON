@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -8,6 +10,10 @@ from testcontainers.community.postgres import PostgresContainer
 from main import app
 from todo_api.database import get_session
 from todo_api.models import Base
+
+# Valores só de teste; as variáveis de ambiente valem mais que o .env.
+os.environ['SECRET_KEY'] = 'chave-exclusiva-dos-testes-com-32-caracteres'
+os.environ.setdefault('DATABASE_URL', 'postgresql+psycopg://nao:usado@x/y')
 
 
 @pytest.fixture(scope='session')

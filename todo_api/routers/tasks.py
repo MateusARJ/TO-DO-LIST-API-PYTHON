@@ -5,7 +5,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 
-from todo_api.repository.tasks import TaskRepository, get_repository
+from todo_api.repository.tasks import TaskRepository
+from todo_api.routers.dependencies import get_repository
 from todo_api.schemas.task import (
     TaskDB,
     TaskFilter,

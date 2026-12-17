@@ -15,6 +15,15 @@ class Base(DeclarativeBase):
     pass
 
 
+class Usuario(Base):
+    __tablename__ = 'usuarios'
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nome: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    senha_hash: Mapped[str] = mapped_column(String(255))
+
+
 class Tag(Base):
     __tablename__ = 'tags'
 
@@ -46,6 +55,14 @@ class Tarefa(Base):
     concluida: Mapped[bool]
     data_criacao: Mapped[datetime] = mapped_column(index=True)
     data_atualizacao: Mapped[datetime]
+    usuario_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            'usuarios.id',
+            name='tarefas_usuario_id_fkey',
+            ondelete='CASCADE',
+        ),
+        index=True,
+    )
     vinculos: Mapped[list[TarefaTag]] = relationship(
         cascade='all, delete-orphan',
         order_by=TarefaTag.posicao,
