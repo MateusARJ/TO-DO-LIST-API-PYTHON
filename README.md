@@ -1,7 +1,6 @@
 # Atividade de Programação para Internet II
  - Professor: Jonathas Jivago
  - Aluno: Mateus de Araujo
- - Matricula: 2025116TADS0039
 
 # API de Lista de Tarefas (To-Do)
 
