@@ -1,12 +1,10 @@
 from http import HTTPStatus
 
 import pytest
-from fastapi.testclient import TestClient
 
-from main import app
-from tests.auxiliares import entrar
+from tests.auxiliares import entrar, novo_cliente
 
-client = TestClient(app)
+client = novo_cliente()
 
 
 @pytest.fixture(autouse=True)

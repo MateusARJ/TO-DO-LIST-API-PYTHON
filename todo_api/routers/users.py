@@ -20,8 +20,8 @@ router = APIRouter()
     tags=['Usuários'],
     summary='Criar conta',
 )
-def criar_usuario(dados: UserSchema, repo: Users):
-    return service.criar(repo, dados)
+async def criar_usuario(dados: UserSchema, repo: Users):
+    return await service.criar(repo, dados)
 
 
 @router.post(
@@ -30,8 +30,10 @@ def criar_usuario(dados: UserSchema, repo: Users):
     tags=['Autenticação'],
     summary='Entrar (o campo username recebe o e-mail)',
 )
-def entrar(form: Annotated[OAuth2PasswordRequestForm, Depends()], repo: Users):
-    token = service.autenticar(repo, form.username, form.password)
+async def entrar(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()], repo: Users
+):
+    token = await service.autenticar(repo, form.username, form.password)
     return Token(access_token=token)
 
 
@@ -41,7 +43,7 @@ def entrar(form: Annotated[OAuth2PasswordRequestForm, Depends()], repo: Users):
     tags=['Usuários'],
     summary='Meu perfil',
 )
-def meu_perfil(usuario: CurrentUser):
+async def meu_perfil(usuario: CurrentUser):
     return usuario
 
 
@@ -51,8 +53,10 @@ def meu_perfil(usuario: CurrentUser):
     tags=['Usuários'],
     summary='Atualizar minha conta',
 )
-def atualizar_conta(dados: UserSchema, usuario: CurrentUser, repo: Users):
-    return service.atualizar(repo, usuario, dados)
+async def atualizar_conta(
+    dados: UserSchema, usuario: CurrentUser, repo: Users
+):
+    return await service.atualizar(repo, usuario, dados)
 
 
 @router.delete(
@@ -61,5 +65,5 @@ def atualizar_conta(dados: UserSchema, usuario: CurrentUser, repo: Users):
     tags=['Usuários'],
     summary='Excluir minha conta e tarefas',
 )
-def excluir_conta(usuario: CurrentUser, repo: Users):
-    repo.remover(usuario)
+async def excluir_conta(usuario: CurrentUser, repo: Users):
+    await repo.remover(usuario)

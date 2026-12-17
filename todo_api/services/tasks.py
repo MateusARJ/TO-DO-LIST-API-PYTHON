@@ -44,10 +44,10 @@ def _validar_filtro(filtro: TaskFilter) -> None:
         )
 
 
-def listar(repo: TaskRepository, filtro: TaskFilter) -> TaskPage:
+async def listar(repo: TaskRepository, filtro: TaskFilter) -> TaskPage:
     """Lista tarefas aplicando filtros, ordenação e paginação."""
     _validar_filtro(filtro)
-    total, tarefas = repo.listar(filtro)
+    total, tarefas = await repo.listar(filtro)
     return TaskPage(
         pagina=filtro.pagina,
         limite=filtro.limite,
@@ -56,38 +56,42 @@ def listar(repo: TaskRepository, filtro: TaskFilter) -> TaskPage:
     )
 
 
-def _obter(repo: TaskRepository, id: int) -> Tarefa:
-    tarefa = repo.buscar(id)
+async def _obter(repo: TaskRepository, id: int) -> Tarefa:
+    tarefa = await repo.buscar(id)
     if tarefa is None:
         raise TarefaNaoEncontradaError('Tarefa não encontrada')
     return tarefa
 
 
-def buscar(repo: TaskRepository, id: int) -> TaskDB:
-    return TaskDB.model_validate(_obter(repo, id))
+async def buscar(repo: TaskRepository, id: int) -> TaskDB:
+    return TaskDB.model_validate(await _obter(repo, id))
 
 
-def criar(repo: TaskRepository, dados: TaskSchema) -> TaskDB:
-    return TaskDB.model_validate(repo.criar(dados, datetime.now()))
+async def criar(repo: TaskRepository, dados: TaskSchema) -> TaskDB:
+    return TaskDB.model_validate(await repo.criar(dados, datetime.now()))
 
 
-def atualizar(repo: TaskRepository, id: int, dados: TaskSchema) -> TaskDB:
-    tarefa = repo.atualizar(_obter(repo, id), dados, datetime.now())
+async def atualizar(
+    repo: TaskRepository, id: int, dados: TaskSchema
+) -> TaskDB:
+    tarefa = await repo.atualizar(
+        await _obter(repo, id), dados, datetime.now()
+    )
     return TaskDB.model_validate(tarefa)
 
 
-def atualizar_parcial(
+async def atualizar_parcial(
     repo: TaskRepository, id: int, dados: TaskPatch
 ) -> TaskDB:
     """Aplica os campos enviados; `null` é ignorado."""
-    atual = buscar(repo, id)
+    atual = await buscar(repo, id)
     campos = TaskSchema.model_fields.keys()
     completo = TaskSchema.model_validate(
         atual.model_dump(include=set(campos))
         | dados.model_dump(exclude_unset=True, exclude_none=True)
     )
-    return atualizar(repo, id, completo)
+    return await atualizar(repo, id, completo)
 
 
-def remover(repo: TaskRepository, id: int) -> None:
-    repo.remover(_obter(repo, id))
+async def remover(repo: TaskRepository, id: int) -> None:
+    await repo.remover(await _obter(repo, id))

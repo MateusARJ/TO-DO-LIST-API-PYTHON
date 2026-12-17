@@ -3,16 +3,14 @@ from http import HTTPStatus
 
 import jwt
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from main import app
-from tests.auxiliares import SENHA, entrar
+from tests.auxiliares import SENHA, entrar, novo_cliente
 from todo_api.config import Settings
 from todo_api.models import Tarefa, Usuario
 
-client = TestClient(app)
+client = novo_cliente()
 ANA = {'nome': 'Ana', 'email': 'ana@escola.br', 'senha': SENHA}
 TAREFA = {'titulo': 'Só minha', 'descricao': 'x'}
 
