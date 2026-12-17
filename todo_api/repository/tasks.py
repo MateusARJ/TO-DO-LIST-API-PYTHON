@@ -4,7 +4,7 @@ from datetime import datetime, time
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from todo_api.models import Tag, Tarefa, TarefaTag
 from todo_api.schemas.task import TaskFilter, TaskSchema
@@ -41,16 +41,16 @@ def _condicoes(filtro: TaskFilter) -> list:
 class TaskRepository:
     """Só enxerga as tarefas de um usuário."""
 
-    def __init__(self, session: Session, usuario_id: int) -> None:
+    def __init__(self, session: AsyncSession, usuario_id: int) -> None:
         self.session = session
         self.usuario_id = usuario_id
 
-    def listar(self, filtro: TaskFilter) -> tuple[int, list[Tarefa]]:
+    async def listar(self, filtro: TaskFilter) -> tuple[int, list[Tarefa]]:
         condicoes = [
             Tarefa.usuario_id == self.usuario_id,
             *_condicoes(filtro),
         ]
-        total = self.session.scalar(
+        total = await self.session.scalar(
             select(func.count()).select_from(Tarefa).where(*condicoes)
         )
 
@@ -61,7 +61,7 @@ class TaskRepository:
                 coluna = coluna.desc()
             ordem.insert(0, coluna)
 
-        tarefas = self.session.scalars(
+        tarefas = await self.session.scalars(
             select(Tarefa)
             .where(*condicoes)
             .order_by(*ordem)
@@ -70,26 +70,28 @@ class TaskRepository:
         )
         return total, list(tarefas)
 
-    def buscar(self, id: int) -> Tarefa | None:
-        return self.session.scalar(
+    async def buscar(self, id: int) -> Tarefa | None:
+        return await self.session.scalar(
             select(Tarefa).where(
                 Tarefa.id == id, Tarefa.usuario_id == self.usuario_id
             )
         )
 
-    def criar(self, dados: TaskSchema, agora: datetime) -> Tarefa:
+    async def criar(self, dados: TaskSchema, agora: datetime) -> Tarefa:
         tarefa = Tarefa(
             **dados.model_dump(exclude={'tags'}),
             data_criacao=agora,
             data_atualizacao=agora,
+            # Sem leitura tardia: no modo async ela não é permitida.
+            vinculos=[],
             usuario_id=self.usuario_id,
         )
-        self._vincular(tarefa, dados.tags)
+        await self._vincular(tarefa, dados.tags)
         self.session.add(tarefa)
-        self.session.commit()
+        await self.session.commit()
         return tarefa
 
-    def atualizar(
+    async def atualizar(
         self, tarefa: Tarefa, dados: TaskSchema, agora: datetime
     ) -> Tarefa:
         for campo, valor in dados.model_dump(exclude={'tags'}).items():
@@ -97,28 +99,28 @@ class TaskRepository:
         tarefa.data_atualizacao = agora
         # Apaga os vínculos antes de recriar: a chave primária se repete.
         tarefa.vinculos.clear()
-        self.session.flush()
-        self._vincular(tarefa, dados.tags)
-        self.session.commit()
+        await self.session.flush()
+        await self._vincular(tarefa, dados.tags)
+        await self.session.commit()
         return tarefa
 
-    def remover(self, tarefa: Tarefa) -> None:
-        self.session.delete(tarefa)
-        self.session.commit()
+    async def remover(self, tarefa: Tarefa) -> None:
+        await self.session.delete(tarefa)
+        await self.session.commit()
 
-    def _vincular(self, tarefa: Tarefa, nomes: list[str]) -> None:
+    async def _vincular(self, tarefa: Tarefa, nomes: list[str]) -> None:
         if not nomes:
             return
 
         # ON CONFLICT evita erro quando duas requisições criam a mesma tag.
-        self.session.execute(
+        await self.session.execute(
             insert(Tag)
             .values([{'nome': nome} for nome in sorted(nomes)])
             .on_conflict_do_nothing(index_elements=[Tag.nome])
         )
         tags = {
             tag.nome: tag
-            for tag in self.session.scalars(
+            for tag in await self.session.scalars(
                 select(Tag).where(Tag.nome.in_(nomes))
             )
         }

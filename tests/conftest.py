@@ -4,7 +4,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.pool import NullPool
 from testcontainers.community.postgres import PostgresContainer
 
 from main import app
@@ -29,8 +30,13 @@ def engine():
 def banco(engine):
     """Tabelas novas por teste e uma sessão por requisição."""
 
-    def get_session_de_teste():
-        with Session(engine, expire_on_commit=False) as session:
+    # NullPool: cada requisição do TestClient usa um loop de eventos novo.
+    engine_async = create_async_engine(engine.url, poolclass=NullPool)
+
+    async def get_session_de_teste():
+        async with AsyncSession(
+            engine_async, expire_on_commit=False
+        ) as session:
             yield session
 
     Base.metadata.create_all(engine)

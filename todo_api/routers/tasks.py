@@ -24,13 +24,13 @@ TaskId = Annotated[int, Path(ge=1, le=2_147_483_647)]
 
 
 @router.get('/', response_model=TaskPage, summary='Listar tarefas')
-def listar_tarefas(repo: Repo, filtro: Annotated[TaskFilter, Query()]):
-    return service.listar(repo, filtro)
+async def listar_tarefas(repo: Repo, filtro: Annotated[TaskFilter, Query()]):
+    return await service.listar(repo, filtro)
 
 
 @router.get('/{id}', response_model=TaskDB, summary='Consultar tarefa por ID')
-def consultar_tarefa(id: TaskId, repo: Repo):
-    return service.buscar(repo, id)
+async def consultar_tarefa(id: TaskId, repo: Repo):
+    return await service.buscar(repo, id)
 
 
 @router.post(
@@ -39,24 +39,24 @@ def consultar_tarefa(id: TaskId, repo: Repo):
     status_code=HTTPStatus.CREATED,
     summary='Criar tarefa',
 )
-def criar_tarefa(dados: TaskSchema, repo: Repo):
-    return service.criar(repo, dados)
+async def criar_tarefa(dados: TaskSchema, repo: Repo):
+    return await service.criar(repo, dados)
 
 
 @router.put('/{id}', response_model=TaskDB, summary='Atualizar tarefa')
-def atualizar_tarefa(id: TaskId, dados: TaskSchema, repo: Repo):
-    return service.atualizar(repo, id, dados)
+async def atualizar_tarefa(id: TaskId, dados: TaskSchema, repo: Repo):
+    return await service.atualizar(repo, id, dados)
 
 
 @router.patch(
     '/{id}', response_model=TaskDB, summary='Atualizar parte da tarefa'
 )
-def atualizar_parte_da_tarefa(id: TaskId, dados: TaskPatch, repo: Repo):
-    return service.atualizar_parcial(repo, id, dados)
+async def atualizar_parte_da_tarefa(id: TaskId, dados: TaskPatch, repo: Repo):
+    return await service.atualizar_parcial(repo, id, dados)
 
 
 @router.delete(
     '/{id}', status_code=HTTPStatus.NO_CONTENT, summary='Excluir tarefa'
 )
-def excluir_tarefa(id: TaskId, repo: Repo):
-    service.remover(repo, id)
+async def excluir_tarefa(id: TaskId, repo: Repo):
+    await service.remover(repo, id)

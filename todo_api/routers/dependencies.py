@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from todo_api.database import get_session
 from todo_api.models import Usuario
@@ -18,11 +18,11 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl='auth/token')
 Users = Annotated[UserRepository, Depends(get_user_repository)]
 
 
-def get_current_user(
+async def get_current_user(
     token: Annotated[str, Depends(oauth2_scheme)], repo: Users
 ) -> Usuario:
     usuario_id = ler_token(token)
-    usuario = None if usuario_id is None else repo.buscar(usuario_id)
+    usuario = None if usuario_id is None else await repo.buscar(usuario_id)
     if usuario is None:
         raise HTTPException(
             status_code=HTTPStatus.UNAUTHORIZED,
@@ -35,8 +35,8 @@ def get_current_user(
 CurrentUser = Annotated[Usuario, Depends(get_current_user)]
 
 
-def get_repository(
+async def get_repository(
     usuario: CurrentUser,
-    session: Annotated[Session, Depends(get_session)],
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> TaskRepository:
     return TaskRepository(session, usuario.id)
