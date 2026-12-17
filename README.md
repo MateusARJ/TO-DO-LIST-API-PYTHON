@@ -74,6 +74,27 @@ docker compose up -d --build --wait
 
 A API fica em http://127.0.0.1:8000/docs. Para parar: `docker compose down` (os dados continuam no volume).
 
+## Frontend
+
+O "Varal de tarefas", em `frontend/`, é a interface da API (React, TypeScript e Vite). Requer Node 22 ou mais novo.
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev     # http://localhost:5173
+npm test
+npm run build
+```
+
+`VITE_API_URL` aponta para a API, e a API precisa listar o endereço do frontend em `CORS_ORIGINS`.
+
+Atalhos: **N** para uma nova tarefa e **/** para buscar.
+
+## Produção
+
+A API está publicada no Guara Cloud, com deploy automático a cada merge na `main`: https://todo-api-e3c428-todo-api.guaracloud.com/docs
+
 ## Contas e autenticação
 
 Todas as rotas de `/tarefas` exigem login, e cada pessoa só vê as próprias tarefas.
